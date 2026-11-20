@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+.DS_Store
+Thumbs.db
+desktop.ini
+discord_wrapped_data.json
+my_discord_wrapped.html
