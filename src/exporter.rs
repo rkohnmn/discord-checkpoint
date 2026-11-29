@@ -306,9 +306,24 @@ pub fn export_wrapped_files(
     for template in candidate_templates {
         if template.is_file() {
             if let Ok(raw_html) = fs::read_to_string(&template) {
+                const MARKER: &str = "dataset: buildDemoDataset(),";
+                if !raw_html.contains(MARKER) {
+                    return Err(format!(
+                        "Wrapped template {} is missing the expected marker `{}`; \
+                         refusing to generate a report that would silently show \
+                         demo data. Restore the marker in the template or update \
+                         the exporter to match it.",
+                        template.display(),
+                        MARKER
+                    ));
+                }
+                // Neutralize `<` so a channel/guild name containing "</script>"
+                // cannot break out of the <script> block in the generated HTML.
+                // `<` is valid in a JSON string and decodes back to `<`.
+                let json_script_safe = json_compact.replace('<', "\\u003c");
                 let injected = raw_html.replace(
-                    "dataset: buildDemoDataset(),",
-                    &format!("dataset: {},", json_compact),
+                    MARKER,
+                    &format!("dataset: {},", json_script_safe),
                 );
                 let out_html = package_dir.join("my_discord_wrapped.html");
                 if fs::write(&out_html, injected).is_ok() {
