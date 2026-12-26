@@ -282,7 +282,7 @@ impl PackageAnalyzer {
                 > 0
             {
                 total_lines += 1;
-                if total_lines.is_multiple_of(150_000) {
+                if total_lines % 150_000 == 0 {
                     println!(
                         "Calculating file size {}: {} lines",
                         events_path.display(),
@@ -310,7 +310,7 @@ impl PackageAnalyzer {
             if current_line > self.config.cutoff_file_line {
                 break;
             }
-            if current_line.is_multiple_of(200_000) && total_lines > 0 {
+            if current_line % 200_000 == 0 && total_lines > 0 {
                 let pct = (current_line as f64 / total_lines as f64) * 100.0;
                 println!(
                     "Progress: {:.1}% ({}/{} lines parsed)",

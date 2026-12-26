@@ -1564,7 +1564,7 @@
       const select = document.getElementById("scopeSelect");
       const years = Object.keys(state.dataset.PerYear || {}).sort((a, b) => Number(b) - Number(a));
       select.innerHTML = `<option value="lifetime" class="bg-[#2B2D31]">All Years</option>` +
-        years.map(yr => `<option value="${yr}" class="bg-[#2B2D31]">${yr} Recap</option>`).join("");
+        years.map(yr => `<option value="${escapeHtml(yr)}" class="bg-[#2B2D31]">${escapeHtml(yr)} Recap</option>`).join("");
       if (state.scope !== "lifetime" && !years.includes(state.scope)) {
         state.scope = "lifetime";
       }
@@ -1728,8 +1728,8 @@
           { label: "Deafened Time", val: millisecondsToTextShorter(g.VC_TimeDeafened), sub: `Muted: ${millisecondsToTextShorter(g.VC_TimeMuted)}` }
         ],
         [
-          { label: "#1 Voice Spot", val: topByVc ? escapeHtml(getChannelDisplayName(topByVc[0])) : "None", sub: topByVc ? millisecondsToTextShorter(topByVc[1].VC_TimeSpent) : "--" },
-          { label: "#1 Text Spot", val: topByMsg ? escapeHtml(getChannelDisplayName(topByMsg[0])) : "None", sub: topByMsg ? `${fmtNum(topByMsg[1].Messages_AmountOf)} msgs` : "--" },
+          { label: "#1 Voice Spot", val: topByVc ? getChannelDisplayName(topByVc[0]) : "None", sub: topByVc ? millisecondsToTextShorter(topByVc[1].VC_TimeSpent) : "--" },
+          { label: "#1 Text Spot", val: topByMsg ? getChannelDisplayName(topByMsg[0]) : "None", sub: topByMsg ? `${fmtNum(topByMsg[1].Messages_AmountOf)} msgs` : "--" },
           { label: "Active Places", val: fmtNum(Object.keys(scoped.channelsMap).length), sub: `In ${scoped.shortLabel}` },
           { label: "Privacy Mask", val: state.anonymize ? "Active" : "Off", sub: `Toggle in header` }
         ],
@@ -1771,8 +1771,8 @@
         fieldsGrid.innerHTML = fields.map(f => `
           <div class="bg-[var(--dc-rail)]/70 border border-[var(--dc-hairline)] rounded-lg p-2.5 min-w-0">
             <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--dc-text-muted)] truncate">${f.label}</div>
-            <div class="font-mono-num text-xs font-bold text-[#F3F4F6] mt-0.5 truncate">${f.val}</div>
-            <div class="font-mono-num text-[10px] text-[var(--dc-text-muted)] truncate">${f.sub}</div>
+            <div class="font-mono-num text-xs font-bold text-[#F3F4F6] mt-0.5 truncate">${escapeHtml(f.val)}</div>
+            <div class="font-mono-num text-[10px] text-[var(--dc-text-muted)] truncate">${escapeHtml(f.sub)}</div>
           </div>
         `).join("");
       }
@@ -1839,13 +1839,13 @@
         const fill = selected ? "#57F287" : "#5865F2";
 
         return `
-          <g class="cursor-pointer era-year-bar" data-pick-year="${yr}" role="button" tabindex="0" aria-label="Filter to ${yr}: ${hrs} voice hours, ${fmtNum(yd.Messages_AmountOf)} messages">
+          <g class="cursor-pointer era-year-bar" data-pick-year="${escapeHtml(yr)}" role="button" tabindex="0" aria-label="Filter to ${escapeHtml(yr)}: ${hrs} voice hours, ${fmtNum(yd.Messages_AmountOf)} messages">
             <rect x="${(cx - colSlot * 0.44).toFixed(1)}" y="${padT - 12}" width="${(colSlot * 0.88).toFixed(1)}" height="${plotH + 54}" rx="10"
               fill="${selected ? 'rgba(87, 242, 135, 0.09)' : 'transparent'}" stroke="${selected ? 'rgba(87, 242, 135, 0.45)' : 'transparent'}" />
             <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${hPx.toFixed(1)}" rx="8"
               fill="${fill}" opacity="${dimmed ? '0.35' : '1'}" />
             <text x="${cx.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" fill="${selected ? '#57F287' : '#F3F4F6'}" font-size="11" font-weight="700" font-family="JetBrains Mono">${fmtNum(hrs)}h</text>
-            <text x="${cx.toFixed(1)}" y="${H - 22}" text-anchor="middle" fill="${selected ? '#57F287' : '#F3F4F6'}" font-size="11.5" font-weight="700" font-family="JetBrains Mono">${yr}</text>
+            <text x="${cx.toFixed(1)}" y="${H - 22}" text-anchor="middle" fill="${selected ? '#57F287' : '#F3F4F6'}" font-size="11.5" font-weight="700" font-family="JetBrains Mono">${escapeHtml(yr)}</text>
             <text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--dc-text-muted)" font-size="9.5" font-family="JetBrains Mono">${Math.round(yd.Messages_AmountOf / 1000)}k msgs</text>
           </g>
         `;
@@ -1967,7 +1967,7 @@
           y: lastPt.y,
           anchorY: lastPt.y,
           color,
-          name: name.length > 18 ? name.slice(0, 17) + "…" : name,
+          name: escapeHtml(name.length > 18 ? name.slice(0, 17) + "…" : name),
           hrs: lastPt.hrs
         });
       });
@@ -1988,7 +1988,7 @@
       }).join("");
 
       const xLabels = years.map((yr, i) => `
-        <text x="${xForIdx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#DBDEE1" font-size="11" font-family="JetBrains Mono">${yr}</text>
+        <text x="${xForIdx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#DBDEE1" font-size="11" font-family="JetBrains Mono">${escapeHtml(yr)}</text>
       `).join("");
 
       const colStep = plotW / Math.max(1, years.length - 1);
@@ -2005,7 +2005,7 @@
         <div id="sprintChartWrap" class="dc-card p-4 space-y-2.5 relative">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#F3F4F6]">${peakChannelName || "Top Channel"} peaked at ${Math.round(peakVal)} voice hours in ${peakYr}</h3>
+              <h3 class="text-sm font-bold text-[#F3F4F6]">${escapeHtml(peakChannelName || "Top Channel")} peaked at ${Math.round(peakVal)} voice hours in ${escapeHtml(peakYr)}</h3>
               <p class="text-[11px] font-mono-num text-[var(--dc-text-muted)] mt-0.5">Annual connected voice hours · hover any year for details</p>
             </div>
           </div>
@@ -2055,7 +2055,7 @@
             .sort((a, b) => b.pt.hrs - a.pt.hrs);
 
           tooltip.innerHTML = `
-            <div class="text-xs font-bold text-[#F3F4F6] mb-1.5 pb-1 border-b border-[var(--dc-border)]">${yr} Voice Hours</div>
+            <div class="text-xs font-bold text-[#F3F4F6] mb-1.5 pb-1 border-b border-[var(--dc-border)]">${escapeHtml(yr)} Voice Hours</div>
             <div class="space-y-1">
               ${rows.map(r => `
                 <div class="flex items-center justify-between gap-3">
@@ -2186,8 +2186,8 @@
                   <span class="font-mono-num text-[11px] uppercase">Peak Year</span>
                   <span class="text-[#F0B232]">${UI_ICONS.persona}</span>
                 </div>
-                <div class="stat-numeral font-bold text-[#F0B232]">${state.scope === 'lifetime' ? peakYear : state.scope}</div>
-                <div class="font-mono-num text-xs text-[var(--dc-text-soft)] mt-1">${years.length > 1 ? `Spanning ${years[0]}–${years[years.length - 1]}` : 'Single-year view'}</div>
+                <div class="stat-numeral font-bold text-[#F0B232]">${escapeHtml(state.scope === 'lifetime' ? peakYear : state.scope)}</div>
+                <div class="font-mono-num text-xs text-[var(--dc-text-soft)] mt-1">${years.length > 1 ? `Spanning ${escapeHtml(years[0])}–${escapeHtml(years[years.length - 1])}` : 'Single-year view'}</div>
               </div>
             </div>
 
@@ -2430,7 +2430,7 @@
                       </div>
                       <div class="mt-1.5 text-[11px] font-mono-num text-[var(--dc-text-muted)] flex justify-between gap-2">
                         <span>${secondaryReadout}</span>
-                        <span class="shrink-0">${state.anonymize ? 'Hidden ID' : `ID ${cid.slice(-6)}`}</span>
+                        <span class="shrink-0">${state.anonymize ? 'Hidden ID' : `ID ${escapeHtml(cid.slice(-6))}`}</span>
                       </div>
                     </div>
                   `;
@@ -3381,13 +3381,13 @@
           const dimmed = state.scope !== "lifetime" && !isSelected;
 
           return `
-            <g class="cursor-pointer sm-year-bar" data-sm-year="${yr}" role="button" tabindex="0" aria-label="Filter to ${yr}: ${fmtShortVal(val, yd)}">
+            <g class="cursor-pointer sm-year-bar" data-sm-year="${escapeHtml(yr)}" role="button" tabindex="0" aria-label="Filter to ${escapeHtml(yr)}: ${fmtShortVal(val, yd)}">
               <rect x="${(cx - colSlot * 0.45).toFixed(1)}" y="${padT - 14}" width="${(colSlot * 0.9).toFixed(1)}" height="${plotH + 38}" rx="8"
                 fill="${isSelected ? 'rgba(87,242,135,0.1)' : 'transparent'}" stroke="${isSelected ? 'rgba(87,242,135,0.5)' : 'transparent'}" />
               <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${hPx.toFixed(1)}" rx="6"
                 fill="${color}" opacity="${dimmed ? '0.35' : '1'}" />
               <text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${isSelected ? '#6DF59B' : '#F3F4F6'}" font-size="9.5" font-weight="700" font-family="JetBrains Mono">${fmtShortVal(val, yd)}</text>
-              <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${isSelected ? '#6DF59B' : 'var(--dc-text-soft)'}" font-size="10.5" font-weight="${isSelected ? '700' : '500'}" font-family="JetBrains Mono">${yr}</text>
+              <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${isSelected ? '#6DF59B' : 'var(--dc-text-soft)'}" font-size="10.5" font-weight="${isSelected ? '700' : '500'}" font-family="JetBrains Mono">${escapeHtml(yr)}</text>
             </g>
           `;
         }).join("");
