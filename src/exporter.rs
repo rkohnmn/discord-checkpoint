@@ -3,7 +3,7 @@ use crate::formatting::{bits_to_text, milliseconds_to_text, milliseconds_to_text
 use crate::models::ChannelData;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 fn write_line_split_dark(left: &str, right: &str) {
     println!("{}\x1b[90m   |   {}\x1b[0m", left, right);
@@ -343,18 +343,33 @@ pub fn export_wrapped_files(
 }
 
 fn open_in_browser(path: &Path) {
+    // Detach stdio so a parent that captured our pipes (for example `cargo test`
+    // via Command::output) is not kept alive by the browser process.
     #[cfg(target_os = "windows")]
     {
         let _ = Command::new("cmd")
             .args(["/C", "start", "", &path.to_string_lossy()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
             .spawn();
     }
     #[cfg(target_os = "macos")]
     {
-        let _ = Command::new("open").arg(path).spawn();
+        let _ = Command::new("open")
+            .arg(path)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn();
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = Command::new("xdg-open").arg(path).spawn();
+        let _ = Command::new("xdg-open")
+            .arg(path)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn();
     }
 }
